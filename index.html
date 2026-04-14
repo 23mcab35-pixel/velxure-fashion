@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veluxe Fashion</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"><style>
+body{background:linear-gradient(120deg,#fff7ed,#fde68a)}
+.navbar{background:#1f2937}
+.navbar-brand{color:#facc15!important;font-weight:bold}
+.card{border-radius:18px;box-shadow:0 10px 20px rgba(0,0,0,0.1);transition:.3s}
+.card:hover{transform:translateY(-8px)}
+.img{height:240px;width:100%;object-fit:cover;border-radius:12px}
+.price{color:#d97706;font-weight:bold}
+.hero{background:#1f2937;color:white;padding:40px;border-radius:15px;text-align:center}
+</style></head><body><nav class="navbar p-3">
+<div class="container d-flex justify-content-between">
+<span class="navbar-brand">VELUXE FASHION</span>
+<input id="search" class="form-control w-50" placeholder="Search clothes...">
+<button class="btn btn-outline-light" onclick="show('cart')">
+<i class="bi bi-cart"></i> (<span id="count">0</span>)
+</button>
+</div>
+</nav><div class="container my-4" id="home">
+<div class="hero mb-4">
+<h2>✨ Trendy Fashion Collection</h2>
+<p>Shop Stylish Clothes for Men & Women</p>
+</div><div class="row mb-3">
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('all')">All</button></div>
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('men')">Men</button></div>
+<div class="col"><button class="btn btn-dark w-100" onclick="filter('women')">Women</button></div>
+</div><div class="row" id="products"></div>
+</div><div class="container d-none" id="cart">
+<h3>🛒 Cart</h3>
+<div id="cartItems"></div>
+<h4>Total: ₹<span id="total"></span></h4>
+<button class="btn btn-success" onclick="show('checkout')">Checkout</button>
+<button class="btn btn-secondary" onclick="show('home')">Back</button>
+</div><div class="container d-none" id="checkout">
+<h3>💳 Checkout</h3>
+<input class="form-control mb-2" placeholder="Full Name">
+<input class="form-control mb-2" placeholder="Address">
+<select class="form-control mb-2">
+<option>UPI</option>
+<option>Card</option>
+<option>Cash on Delivery</option>
+</select>
+<button class="btn btn-primary" onclick="order()">Place Order</button>
+</div><script>
+const data=[
+{id:1,name:"Men T-Shirt",price:799,cat:"men",img:"https://picsum.photos/seed/cloth1/400"},
+{id:2,name:"Men Hoodie",price:1499,cat:"men",img:"https://picsum.photos/seed/cloth2/400"},
+{id:3,name:"Women Dress",price:1299,cat:"women",img:"https://picsum.photos/seed/cloth3/400"},
+{id:4,name:"Women Top",price:699,cat:"women",img:"https://picsum.photos/seed/cloth4/400"}
+];
+
+let cart=JSON.parse(localStorage.getItem('fashionCart'))||[];
+
+function render(list=data){
+products.innerHTML=list.map(p=>`
+<div class='col-md-4 mb-4'>
+<div class='card p-3'>
+<img src='${p.img}' class='img'>
+<h6>${p.name}</h6>
+<p class='price'>₹${p.price}</p>
+<button class='btn btn-warning w-100' onclick='add(${p.id})'>Add to Cart</button>
+</div></div>`).join('');
+}
+
+function add(id){
+let item=data.find(x=>x.id==id);
+let exist=cart.find(x=>x.id==id);
+if(exist)exist.qty++; else cart.push({...item,qty:1});
+save();
+}
+
+function save(){localStorage.setItem('fashionCart',JSON.stringify(cart));update();}
+
+function update(){
+count.innerText=cart.reduce((a,b)=>a+b.qty,0);
+total.innerText=cart.reduce((a,b)=>a+b.price*b.qty,0);
+}
+
+function show(page){
+['home','cart','checkout'].forEach(p=>document.getElementById(p).classList.add('d-none'));
+document.getElementById(page).classList.remove('d-none');
+if(page==='cart')loadCart();
+}
+
+function loadCart(){
+cartItems.innerHTML=cart.map((c,i)=>`
+<div class='d-flex justify-content-between mb-2'>
+${c.name} x ${c.qty}
+<div>
+<button onclick='change(${i},-1)' class='btn btn-sm btn-danger'>-</button>
+<button onclick='change(${i},1)' class='btn btn-sm btn-success'>+</button>
+</div>
+</div>`).join('');
+update();
+}
+
+function change(i,v){cart[i].qty+=v; if(cart[i].qty<=0)cart.splice(i,1); save(); loadCart();}
+
+function order(){alert('Order placed successfully 🎉'); cart=[]; save(); location.reload();}
+
+function filter(cat){ if(cat==='all') render(data); else render(data.filter(d=>d.cat===cat)); }
+
+search.addEventListener('keyup',()=>{
+let val=search.value.toLowerCase();
+render(data.filter(p=>p.name.toLowerCase().includes(val)));
+});
+
+render(); update();
+</script></body>
+</html>
